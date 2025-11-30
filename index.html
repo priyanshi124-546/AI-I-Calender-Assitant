@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Calendar & Health Assistant - Professional Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Professional Design System */
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #111827;
+            --darker: #0f172a;
+            --light: #f9fafb;
+        }
+
+        * {
+            transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: #e5e7eb;
+        }
+
+        /* Enhanced Card Styling */
+        .card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+        }
+
+        .card:hover {
+            border-color: rgba(148, 163, 184, 0.4);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Button Styling */
+        .btn {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+            color: white;
+        }
+
+        /* Header Styling */
+        .header-gradient {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+            border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Modal Styling */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e293b 0%, #111827 100%);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        /* Input Styling */
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select,
+        textarea {
+            background: rgba(51, 65, 85, 0.5) !important;
+            border: 1px solid rgba(148, 163, 184, 0.2) !important;
+            color: #e5e7eb !important;
+            border-radius: 8px;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Animation */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse-soft {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .animate-slidedown {
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .animate-pulse-soft {
+            animation: pulse-soft 2s ease-in-out infinite;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-primary {
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            }
+
+            .badge-secondary {
+                background: rgba(236, 72, 153, 0.2);
+                color: #f472b6;
+            }
+
+            /* Scrollbar */
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: rgba(51, 65, 85, 0.3);
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: rgba(99, 102, 241, 0.5);
+                border-radius: 4px;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(99, 102, 241, 0.7);
+            }
+    </style>
+</head>
+
+<body class="p-4 sm:p-8 min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <!-- Professional Header -->
+        <header class="header-gradient py-6 px-4 sm:px-8">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="text-3xl">🗓️</div>
+                    <div>
+                        <h1 class="logo text-2xl">AI Calendar Assistant</h1>
+                        <p class="text-xs text-gray-500">Smart Scheduling • Health Tracking • Journey Planner</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span id="userIdDisplay" class="text-sm text-gray-400">Guest User</span>
+                    <div id="headerProfilePic"
+                        class="hidden w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-pink-600 flex items-center justify-center text-lg font-bold">
+                        👤
+                    </div>
+                    <button id="profileMenuBtn" onclick="openProfileModal()"
+                        class="hidden btn px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm rounded-lg font-semibold transition-all hover:shadow-lg">
+                        👤 Profile
+                    </button>
+                    <button id="gmailLoginBtn" onclick="openGmailLoginModal()"
+                        class="btn btn-primary px-4 py-2 text-sm rounded-lg">
+                        🔐 Gmail Login
+                    </button>
+                    <button id="logoutBtn" onclick="mockLogout()"
+                        class="hidden btn px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg">
+                        🚪 Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- AI Onboarding Modal (Hidden by default) -->
+        <div id="onboardingModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+            <div
+                class="bg-gray-900 rounded-xl border border-purple-500/50 max-w-2xl w-full max-h-96 overflow-y-auto p-6">
+                <div id="onboardingContent" class="space-y-4">
+                    <!-- Will be filled dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule Modification Modal (Hidden by default) -->
+        <div id="scheduleModal"
+            class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 overflow-y-auto">
+            <div class="bg-gray-900 rounded-xl border border-blue-500/50 max-w-4xl w-full p-6 my-8">
+                <h2 class="text-2xl font-bold text-blue-400 mb-4">📅 Modify Your Weekly Schedule</h2>
+                <div id="scheduleEditor" class="space-y-4">
+                    <!-- Will be filled dynamically -->
+                </div>
+                <div class="flex gap-4 mt-6">
+                    <button id="saveScheduleBtn"
+                        class="btn flex-1 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold">
+                        ✅ Save Schedule
+                    </button>
+                    <button id="closeScheduleBtn"
+                        class="btn flex-1 py-2 bg-gray-700 hover:bg-gray-600 text-white font-semibold">
+                        ❌ Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gmail Login Modal -->
+        <div id="gmailLoginModal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
+            <div class="modal-content rounded-xl p-8 max-w-md w-full">
+                <h2 class="text-2xl font-bold mb-6 text-center">🔐 Welcome Back</h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">📧 Email</label>
+                        <input type="email" id="loginEmail" placeholder="your.email@gmail.com"
+                            class="w-full p-3 rounded-lg" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">🔑 Password</label>
+                        <div class="relative">
+                            <input type="password" id="loginPassword" placeholder="Enter your password"
+                                class="w-full p-3 rounded-lg pr-10" />
+                            <button type="button" onclick="toggleLoginPasswordVisibility()"
+                                class="absolute right-3 top-3 text-gray-400 hover:text-gray-300">
+                                <span id="loginPasswordIcon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="gmailSignIn()" class="w-full py-3 btn-primary text-white font-semibold rounded-lg">
+                        Sign In
+                    </button>
+
+                    <div class="text-center">
+                        <button onclick="openSignupModal()" class="text-sm text-indigo-400 hover:text-indigo-300">
+                            Don't have an account? Sign Up
+                        </button>
+                    </div>
+
+                    <div class="text-center text-xs text-gray-500">
+                        <button onclick="openForgotPasswordModal()" class="text-indigo-400 hover:text-indigo-300">
+                            Forgot your password?
+                        </button>
+                    </div>
+
+                    <button onclick="closeGmailLoginModal()"
+                        class="w-full py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sign Up Modal -->
+        <div id="signupModal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
+            <div class="modal-content rounded-xl p-8 max-w-md w-full">
+                <h2 class="text-2xl font-bold mb-6 text-center">📝 Create Account</h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">👤 Full Name</label>
+                        <input type="text" id="signupName" placeholder="Your name" class="w-full p-3 rounded-lg" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">📧 Email</label>
+                        <input type="email" id="signupEmail" placeholder="your.email@gmail.com"
+                            class="w-full p-3 rounded-lg" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">🔑 Password</label>
+                        <div class="relative">
+                            <input type="password" id="signupPassword" placeholder="Min. 6 characters"
+                                class="w-full p-3 rounded-lg pr-10" />
+                            <button type="button" onclick="toggleSignupPasswordVisibility()"
+                                class="absolute right-3 top-3 text-gray-400 hover:text-gray-300">
+                                <span id="signupPasswordIcon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">✓ Confirm Password</label>
+                        <div class="relative">
+                            <input type="password" id="signupConfirmPassword" placeholder="Confirm password"
+                                class="w-full p-3 rounded-lg pr-10" />
+                            <button type="button" onclick="toggleSignupConfirmPasswordVisibility()"
+                                class="absolute right-3 top-3 text-gray-400 hover:text-gray-300">
+                                <span id="signupConfirmPasswordIcon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="gmailSignUp()"
+                        class="w-full py-3 btn-secondary text-white font-semibold rounded-lg">
+                        Create Account
+                    </button>
+
+                    <div class="text-center">
+                        <button onclick="backToGmailLogin()" class="text-sm text-indigo-400 hover:text-indigo-300">
+                            Already have an account? Sign In
+                        </button>
+                    </div>
+
+                    <button onclick="closeSignupModal()"
+                        class="w-full py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forgot Password Modal -->
+        <div id="forgotPasswordModal"
+            class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
+            <div class="modal-content rounded-xl p-8 max-w-md w-full">
+                <h2 class="text-2xl font-bold mb-6 text-center">🔑 Reset Password</h2>
+
+                <div id="forgotStep1" class="space-y-4">
+                    <p class="text-gray-400 text-sm mb-4">Enter your email and we'll send you a password reset link</p>
+
+                    <input type="email" id="forgotPasswordEmail" placeholder="your.email@gmail.com"
+                        class="w-full p-3 rounded-lg" />
+
+                    <button onclick="sendPasswordReset()"
+                        class="w-full py-3 btn-primary text-white font-semibold rounded-lg">
+                        📧 Send Reset Link
+                    </button>
+
+                    <div class="text-center text-xs text-gray-500">
+                        <button onclick="backToLoginFromForgot()" class="text-indigo-400 hover:text-indigo-300">
+                            Back to Login
+                        </button>
+                    </div>
+                </div>
+
+                <div id="forgotStep2" class="hidden space-y-4">
+                    <p class="text-gray-400 text-sm mb-4">Enter the reset token sent to your email</p>
+
+                    <input type="text" id="resetToken" placeholder="Reset Token (from email)"
+                        class="w-full p-3 rounded-lg" />
+
+                    <input type="password" id="newPassword" placeholder="New Password" class="w-full p-3 rounded-lg" />
+
+                    <input type="password" id="confirmNewPassword" placeholder="Confirm Password"
+                        class="w-full p-3 rounded-lg" />
+
+                    <button onclick="resetPassword()"
+                        class="w-full py-3 btn-primary text-white font-semibold rounded-lg">
+                        🔄 Reset Password
+                    </button>
+
+                    <div class="text-center text-xs text-gray-500">
+                        <button onclick="backToLoginFromForgot()" class="text-indigo-400 hover:text-indigo-300">
+                            Back to Login
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="closeForgotPasswordModal()"
+                    class="w-full mt-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <!-- User Profile Menu Modal -->
+        <div id="profileModal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
+            <div class="modal-content rounded-xl p-8 max-w-md w-full max-h-96 overflow-y-auto shadow-2xl">
+                <h2
+                    class="text-3xl font-bold mb-6 text-center bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                    👤 My Profile</h2>
+
+                <div class="space-y-4">
+                    <!-- Profile Picture Section -->
+                    <div
+                        class="text-center p-4 bg-gradient-to-br from-indigo-900/30 to-purple-900/30 rounded-lg border border-indigo-500/30">
+                        <div id="profilePicDisplay"
+                            class="w-24 h-24 mx-auto bg-gradient-to-br from-indigo-600 to-pink-600 rounded-full flex items-center justify-center text-4xl font-bold mb-3 shadow-lg">
+                            👤
+                        </div>
+                        <input type="file" id="profilePicInput" accept="image/*" class="hidden"
+                            onchange="updateProfilePic()" />
+                        <button onclick="document.getElementById('profilePicInput').click()"
+                            class="btn px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg font-semibold transition-all">
+                            📷 Change Photo
+                        </button>
+                    </div>
+
+                    <!-- Personal Details Section -->
+                    <div class="p-4 bg-gray-700/30 rounded-lg border border-gray-600">
+                        <h3 class="font-bold text-indigo-400 mb-3">Personal Information</h3>
+
+                        <div class="mb-3">
+                            <label class="block text-xs font-semibold text-gray-300 mb-1">📧 Email Address</label>
+                            <div id="profileEmail"
+                                class="w-full p-2 bg-gray-800 rounded text-gray-200 text-sm break-all">Loading...</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="block text-xs font-semibold text-gray-300 mb-1">🆔 User ID</label>
+                            <div id="profileUserId"
+                                class="w-full p-2 bg-gray-800 rounded text-gray-200 text-sm font-mono">Loading...</div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1">📅 Member Since</label>
+                            <div id="profileMemberDate" class="w-full p-2 bg-gray-800 rounded text-gray-200 text-sm">
+                                Loading...</div>
+                        </div>
+                    </div>
+
+                    <!-- Account Actions Section -->
+                    <div class="p-4 bg-gray-700/30 rounded-lg border border-gray-600 space-y-2">
+                        <h3 class="font-bold text-blue-400 mb-3">Account Settings</h3>
+
+                        <!-- Password Reset -->
+                        <button onclick="openForgotPasswordFromProfile()"
+                            class="w-full py-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold rounded-lg transition-all text-sm">
+                            🔑 Change Password
+                        </button>
+
+                        <!-- Clear All Data -->
+                        <button onclick="confirmEraseAllData()"
+                            class="w-full py-2 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-semibold rounded-lg transition-all text-sm">
+                            🗑️ Erase All Data & Restart
+                        </button>
+                    </div>
+
+                    <button onclick="closeProfileModal()"
+                        class="w-full py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-semibold transition-all">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedbackModal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
+            <div class="modal-content rounded-xl p-8 max-w-md w-full">
+                <h2 class="text-2xl font-bold mb-4 text-center">💬 Send Feedback</h2>
+
+                <div class="space-y-4">
+                    <p class="text-gray-400 text-sm">Help us improve! Your feedback is valuable.</p>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">⭐ Rating</label>
+                        <div class="flex gap-2 justify-center">
+                            <button onclick="setFeedbackRating(1)"
+                                class="text-3xl hover:scale-125 transition">⭐</button>
+                            <button onclick="setFeedbackRating(2)"
+                                class="text-3xl hover:scale-125 transition">⭐</button>
+                            <button onclick="setFeedbackRating(3)"
+                                class="text-3xl hover:scale-125 transition">⭐</button>
+                            <button onclick="setFeedbackRating(4)"
+                                class="text-3xl hover:scale-125 transition">⭐</button>
+                            <button onclick="setFeedbackRating(5)"
+                                class="text-3xl hover:scale-125 transition">⭐</button>
+                        </div>
+                        <div id="feedbackRatingDisplay" class="text-center text-sm text-gray-400 mt-2">Select rating
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">📝 Your Feedback</label>
+                        <textarea id="feedbackText" placeholder="Tell us what you think..."
+                            class="w-full p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 resize-none h-24"></textarea>
+                    </div>
+
+                    <button onclick="submitFeedback()"
+                        class="w-full py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold rounded-lg">
+                        ✉️ Send Feedback
+                    </button>
+
+                    <button onclick="closeFeedbackModal()"
+                        class="w-full py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column (Sidebar) -->
+            <div class="lg:col-span-1 space-y-6">
+
+                <!-- Energy Model -->
+                <div class="card p-5 space-y-4">
+                    <h3 class="text-xl font-bold text-indigo-400">Energy & Chronotype (ऊर्जा मॉडल)</h3>
+                    <p class="text-sm text-gray-400">Agent uses this model for smart scheduling.</p>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">Morning (सुबह)</span>
+                            <select id="morningEnergy" class="bg-gray-700 text-white rounded p-1 text-sm">
+                                <option value="High">High 🚀</option>
+                                <option value="Medium" selected>Medium 💪</option>
+                                <option value="Low">Low 😴</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">Afternoon (दोपहर)</span>
+                            <select id="afternoonEnergy" class="bg-gray-700 text-white rounded p-1 text-sm">
+                                <option value="High" selected>High 🚀</option>
+                                <option value="Medium">Medium 💪</option>
+                                <option value="Low">Low 😴</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium">Evening (शाम)</span>
+                            <select id="eveningEnergy" class="bg-gray-700 text-white rounded p-1 text-sm">
+                                <option value="High">High 🚀</option>
+                                <option value="Medium">Medium 💪</option>
+                                <option value="Low" selected>Low 😴</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-green-400 border-t border-gray-600 pt-3">
+                        Agent prioritizes High energy slots for Deep Work and Learning.
+                    </div>
+                </div>
+
+                <!-- NEW: Women's Health Tracker (AI Feature) -->
+                <div class="card p-5 space-y-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xl font-bold text-pink-400">🩸 Women's Health Tracker</h3>
+                        <span class="text-xs bg-pink-500/20 px-2 py-1 rounded text-pink-300">AI Powered</span>
+                    </div>
+                    <p class="text-sm text-gray-400">Track cycles for multiple people (mother, daughter, etc.)</p>
+
+                    <!-- Person Selector -->
+                    <div class="bg-gray-700/30 p-3 rounded-lg border border-gray-600">
+                        <label class="block text-sm font-semibold mb-2">👥 Who are we tracking?</label>
+                        <div class="flex gap-2 mb-2">
+                            <input type="text" id="cyclePersonName" placeholder="Name (e.g., Me, Mom, Sister)"
+                                class="flex-1 p-2 rounded bg-gray-700 text-white text-sm border border-gray-600" />
+                            <button onclick="selectCyclePerson()"
+                                class="btn px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded">Add
+                                Person</button>
+                        </div>
+                        <div id="personsList" class="flex flex-wrap gap-2">
+                            <button onclick="setCyclePerson('Me')"
+                                class="px-3 py-1 bg-blue-600 text-white text-sm rounded">👤 Me</button>
+                        </div>
+                    </div>
+
+                    <!-- Status Summary Card -->
+                    <div class="p-3 bg-pink-500/10 rounded-lg border border-pink-500/30">
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                                <span class="text-gray-400">Person:</span>
+                                <p id="selectedPersonDisplay" class="font-bold text-pink-300">Me</p>
+                            </div>
+                            <div>
+                                <span class="text-gray-400">Phase:</span>
+                                <p id="cyclePhaseSpan" class="font-bold text-pink-300">— Log to start</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Period Log Input -->
+                    <div class="bg-gray-700/30 p-3 rounded-lg border border-gray-600">
+                        <label class="block text-sm font-semibold mb-2">📅 Log Period Start:</label>
+                        <div class="flex gap-2">
+                            <input type="date" id="lastPeriodDate"
+                                class="flex-1 p-2 rounded bg-gray-700 text-white text-sm border border-gray-600" />
+                            <button id="logPeriodBtn"
+                                class="btn px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white font-semibold text-sm whitespace-nowrap">
+                                ✅ Log
+                            </button>
+                        </div>
+                        <p id="logStatus" class="text-xs text-gray-400 mt-1">Enter date and click Log to record</p>
+                    </div>
+
+                    <!-- Health Alert Section -->
+                    <div id="healthAlert" class="min-h-[60px] flex items-center">
+                        <div class="text-gray-400 text-sm">Log your period dates to receive alerts and predictions.
+                        </div>
+                    </div>
+
+                    <!-- Next Predicted Period -->
+                    <div class="p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
+                        <div class="text-xs text-gray-400 mb-1">📊 Next Predicted Period:</div>
+                        <div id="nextPrediction" class="text-lg font-bold text-blue-300">
+                            Awaiting data...
+                        </div>
+                    </div>
+
+                    <!-- AI Health Tips -->
+                    <div id="healthTipsDiv"
+                        class="p-3 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-lg border border-pink-500/20">
+                        <div class="text-xs font-semibold text-pink-300 mb-2">💡 AI Health Tips:</div>
+                        <p id="healthTipsText" class="text-xs text-gray-300 leading-relaxed">Log your cycle to receive
+                            personalized health tips based on your phase.</p>
+                    </div>
+
+                    <!-- Symptom Tracker (NEW) -->
+                    <div class="bg-gray-700/30 p-3 rounded-lg border border-gray-600">
+                        <label class="block text-sm font-semibold mb-2">🤔 How are you feeling today?</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button
+                                class="symptom-btn px-3 py-1 rounded text-xs bg-gray-600 hover:bg-purple-600 transition cursor-pointer"
+                                data-symptom="energy">⚡ Energetic</button>
+                            <button
+                                class="symptom-btn px-3 py-1 rounded text-xs bg-gray-600 hover:bg-purple-600 transition cursor-pointer"
+                                data-symptom="tired">😴 Tired</button>
+                            <button
+                                class="symptom-btn px-3 py-1 rounded text-xs bg-gray-600 hover:bg-purple-600 transition cursor-pointer"
+                                data-symptom="mood">😊 Mood Swings</button>
+                            <button
+                                class="symptom-btn px-3 py-1 rounded text-xs bg-gray-600 hover:bg-purple-600 transition cursor-pointer"
+                                data-symptom="cramps">🤕 Cramps</button>
+                            <button
+                                class="symptom-btn px-3 py-1 rounded text-xs bg-gray-600 hover:bg-purple-600 transition cursor-pointer"
+                                data-symptom="normal">✅ Normal</button>
+                        </div>
+                        <p id="symptomStatus" class="text-xs text-gray-400 mt-2">Select symptoms to track</p>
+                    </div>
+
+                    <!-- Cycle History -->
+                    <div class="text-xs">
+                        <span class="font-semibold text-gray-300">📋 Recent Logs:</span>
+                        <div id="cycleLogs" class="mt-2 flex flex-wrap gap-2">
+                            <span class="text-gray-500">No logs yet</span>
+                        </div>
+                    </div>
+
+                    <!-- Notification Permission -->
+                    <button id="notiPermBtn"
+                        class="btn w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+                        🔔 Enable Notifications
+                    </button>
+                    <p id="healthStatus" class="text-xs text-gray-400 text-center">Log 2+ periods for accurate
+                        predictions</p>
+                </div>
+
+            </div>
+
+            <!-- Right Column (Main) -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Command Agent -->
+                <div class="card p-5">
+                    <h3 class="text-2xl font-bold mb-4">Command Agent (NLU)</h3>
+                    <div class="text-sm text-gray-400 mb-4">
+                        <strong>Example Commands:</strong>
+                        <ul class="list-disc list-inside ml-2 mt-1 space-y-1">
+                            <li>"Schedule a 90-minute Deep Work session on Friday afternoon."</li>
+                            <li>"सोमवार शाम को 45 मिनट के लिए जिम सेशन शेड्यूल करो।"</li>
+                        </ul>
+                    </div>
+
+                    <input type="text" id="commandInput" placeholder="Enter your scheduling request..."
+                        class="w-full p-3 rounded-lg input-field focus:ring-2 focus:ring-blue-500 text-white mb-4" />
+
+                    <div class="flex gap-4 mb-4">
+                        <button id="sendBtn"
+                            class="btn px-4 py-2 rounded-lg font-semibold bg-red-500 hover:bg-red-600 text-white">
+                            Send Command
+                        </button>
+                        <button id="voiceBtn"
+                            class="btn px-4 py-2 rounded-lg font-semibold bg-indigo-500 hover:bg-indigo-600 text-white flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4z" clip-rule="evenodd" />
+                                <path fill-rule="evenodd"
+                                    d="M4 8a6 6 0 0112 0v2.5a.5.5 0 001 0V8a7 7 0 10-14 0v2.5a.5.5 0 001 0V8z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span>Voice Command (Hindi)</span>
+                        </button>
+                    </div>
+
+                    <div class="p-3 bg-gray-700/30 rounded-lg border border-gray-600">
+                        <span class="text-sm text-yellow-400">Agent Status:</span>
+                        <p id="agentStatus" class="text-gray-300 mt-1">Agent Ready. Ask me to schedule a task.</p>
+                    </div>
+
+                    <!-- AI Profile Button -->
+                    <button id="createProfileBtn" onclick="startAIProfiler()"
+                        class="btn w-full mt-4 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg">
+                        🤖 Create AI Profile & Auto Schedule
+                    </button>
+                </div>
+
+                <!-- User Profile Card Section (Visible after login) - PREMIUM FEATURE -->
+                <div id="profileCardSection" class="hidden">
+                    <div
+                        class="bg-gradient-to-br from-indigo-900/50 via-purple-900/40 to-pink-900/30 rounded-2xl p-6 border border-indigo-500/50 shadow-xl hover:shadow-2xl transition-all duration-300">
+                        <!-- Header with gradient -->
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-indigo-500/30">
+                            <div>
+                                <h3
+                                    class="text-3xl font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
+                                    👤 My Profile</h3>
+                                <p class="text-xs text-gray-400 mt-1">Manage your account and preferences</p>
+                            </div>
+                            <div class="text-4xl">✨</div>
+                        </div>
+
+                        <div class="space-y-5">
+                            <!-- Profile Picture Section - Premium -->
+                            <div
+                                class="text-center p-6 bg-gradient-to-br from-indigo-900/60 to-purple-900/40 rounded-2xl border border-indigo-400/40 hover:border-indigo-400/70 transition-all">
+                                <div id="profilePicDisplayCard"
+                                    class="w-32 h-32 mx-auto bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-full flex items-center justify-center text-6xl font-bold mb-4 shadow-2xl relative ring-4 ring-purple-400/30 hover:ring-purple-400/60 transition-all">
+                                    👤
+                                </div>
+                                <input type="file" id="profilePicInputCard" accept="image/*" class="hidden"
+                                    onchange="updateProfilePicCard()" />
+                                <button onclick="document.getElementById('profilePicInputCard').click()"
+                                    class="btn px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-sm rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl transform hover:scale-105">
+                                    📷 Change Photo
+                                </button>
+                            </div>
+
+                            <!-- Personal Details Section - Two Column -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-4 bg-indigo-900/40 rounded-xl border border-indigo-500/30">
+                                    <label
+                                        class="block text-xs font-bold text-indigo-300 mb-2 uppercase tracking-wide">📧
+                                        Email</label>
+                                    <div id="profileEmailCard" class="text-sm text-indigo-100 font-medium break-all">
+                                        Loading...</div>
+                                </div>
+
+                                <div class="p-4 bg-purple-900/40 rounded-xl border border-purple-500/30">
+                                    <label
+                                        class="block text-xs font-bold text-purple-300 mb-2 uppercase tracking-wide">🆔
+                                        User ID</label>
+                                    <div id="profileUserIdCard" class="text-sm text-purple-100 font-mono font-medium">
+                                        Loading...</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-pink-900/40 rounded-xl border border-pink-500/30">
+                                <label class="block text-xs font-bold text-pink-300 mb-2 uppercase tracking-wide">📅
+                                    Member Since</label>
+                                <div id="profileMemberDateCard" class="text-sm text-pink-100 font-medium">Loading...
+                                </div>
+                            </div>
+
+                            <!-- Account Actions Section - Full Width Buttons -->
+                            <div class="pt-4 border-t border-indigo-500/30 space-y-3">
+                                <h4 class="font-bold text-blue-300 text-sm uppercase tracking-wider">🔒 Account Settings
+                                </h4>
+
+                                <button onclick="openForgotPasswordFromProfileCard()"
+                                    class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:scale-105 text-sm flex items-center justify-center gap-2">
+                                    <span>🔑</span>
+                                    <span>Change Password</span>
+                                </button>
+
+                                <button onclick="confirmEraseAllDataCard()"
+                                    class="w-full py-3 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-semibold rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:scale-105 text-sm flex items-center justify-center gap-2">
+                                    <span>🗑️</span>
+                                    <span>Erase All Data & Restart</span>
+                                </button>
+                            </div>
+
+                            <!-- Status Badge -->
+                            <div
+                                class="p-3 bg-gradient-to-r from-green-900/30 to-emerald-900/30 rounded-lg border border-green-500/30 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                                <span class="text-xs text-green-300 font-semibold">Account Active & Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Auto-Generated Schedule Section (Hidden initially) -->
+                <div id="autoScheduleSection" class="hidden card p-5">
+                    <h3 class="text-2xl font-bold mb-2 text-green-400">🤖 AI Generated Schedule</h3>
+                    <p class="text-sm text-gray-400 mb-4">Your personalized weekly schedule based on your profile</p>
+
+                    <button id="toggleScheduleBtn" onclick="toggleScheduleDisplay()"
+                        class="btn w-full mb-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all">
+                        <span id="toggleScheduleIcon">▼</span>
+                        <span id="toggleScheduleText">Hide Details</span>
+                    </button>
+
+                    <div id="aiScheduleContent" class="space-y-3 mb-4 transition-all duration-300">
+                        <!-- Will be filled with AI analysis -->
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button id="modifyScheduleBtn" onclick="openScheduleModifyModal()"
+                            class="btn flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                            ✏️ Modify Schedule
+                        </button>
+                        <button id="applyScheduleBtn" onclick="applyScheduleToCalendar()"
+                            class="btn flex-1 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold">
+                            ✅ Apply to Calendar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div class="card p-5">
+                    <h3 class="text-2xl font-bold mb-4 flex justify-between items-center">
+                        My Optimized Schedule (शेड्यूल)
+                        <span id="eventCount" class="text-sm text-purple-400 font-normal">0 Events</span>
+                    </h3>
+                    <div id="eventList" class="space-y-3">
+                        <div class="text-gray-400 p-4">Your calendar is currently empty. Start scheduling!</div>
+                    </div>
+                </div>
+
+                <!-- Journey Tracker -->
+                <div class="card p-5">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        🗺️ Journey Planner
+                        <span class="badge bg-gradient-to-r from-blue-600 to-cyan-600">Track Travels</span>
+                    </h3>
+
+                    <div class="bg-gray-800 rounded-lg p-4 mb-4">
+                        <h4 class="text-white font-semibold mb-3">Add Journey</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                            <input type="text" id="journeyName" placeholder="Journey name (e.g., Office)"
+                                class="p-2 bg-gray-700 text-white rounded text-sm placeholder-gray-400">
+                            <input type="date" id="journeyDate" class="p-2 bg-gray-700 text-white rounded text-sm">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                            <input type="time" id="journeyTime" class="p-2 bg-gray-700 text-white rounded text-sm">
+                            <select id="journeyTransport" class="p-2 bg-gray-700 text-white rounded text-sm">
+                                <option value="">Select Transport</option>
+                                <option value="Car">🚗 Car</option>
+                                <option value="Bus">🚌 Bus</option>
+                                <option value="Train">🚆 Train</option>
+                                <option value="Walk">🚶 Walk</option>
+                                <option value="Bike">🚴 Bike</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                            <input type="text" id="journeyFrom" placeholder="Origin"
+                                class="p-2 bg-gray-700 text-white rounded text-sm placeholder-gray-400">
+                            <input type="text" id="journeyTo" placeholder="Destination"
+                                class="p-2 bg-gray-700 text-white rounded text-sm placeholder-gray-400">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                            <input type="number" id="journeyDuration" placeholder="Duration (minutes)" min="5" max="480"
+                                class="p-2 bg-gray-700 text-white rounded text-sm placeholder-gray-400">
+                            <select id="journeyRecurring" class="p-2 bg-gray-700 text-white rounded text-sm">
+                                <option value="once">Once</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekdays">Weekdays</option>
+                                <option value="weekly">Weekly</option>
+                            </select>
+                        </div>
+                        <button onclick="addJourney()"
+                            class="btn w-full py-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold rounded-lg">
+                            + Add Journey
+                        </button>
+                    </div>
+
+                    <div id="journeyList" class="space-y-3">
+                        <div class="text-gray-400 p-4 text-center">No journeys planned yet. Add one above!</div>
+                    </div>
+                </div>
+
+                <!-- Feedback Section -->
+                <div class="card p-5">
+                    <h3 class="text-xl font-bold mb-4 text-center">💬 Share Your Feedback</h3>
+                    <button onclick="openFeedbackModal()"
+                        class="w-full py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold rounded-lg flex items-center justify-center gap-2">
+                        ✉️ Send Feedback
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer with Developers -->
+    <footer class="mt-12 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Footer Section 1 -->
+                <div class="text-center">
+                    <h4 class="text-lg font-bold text-indigo-400 mb-4">About Us</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        CalendarAgent is an AI-powered personal assistant designed to help you manage your schedule,
+                        health, and daily activities with intelligence and care.
+                    </p>
+                </div>
+
+                <!-- Footer Section 2 -->
+                <div class="text-center">
+                    <h4 class="text-lg font-bold text-green-400 mb-4">Support</h4>
+                    <p class="text-gray-400 text-sm mb-4">Have feedback? We'd love to hear from you!</p>
+                    <button onclick="openFeedbackModal()"
+                        class="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-lg text-sm font-semibold">
+                        Send Feedback
+                    </button>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center">
+                <p class="text-gray-500 text-xs mb-2">
+                    © 2025 CalendarAgent. All rights reserved.
+                </p>
+                <p class="text-gray-600 text-xs">
+                    Made with ❤️ by <span class="text-blue-300">Amrit Dev</span>, <span class="text-pink-300">Ananya
+                        Singh</span> & <span class="text-purple-300">Priyanshi Kumari</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Global State & Constants ---
+        let events = [];
+        let energyPattern = { morning: 'Medium', afternoon: 'High', evening: 'Low' };
+
+        const CYCLE_KEY = 'period_cycle_data';
+        const USER_KEY = 'mock_user_name';
+        let cycleData = []; // Array of period start dates (JS Date objects)
+
+        // --- DOM Elements ---
+        const commandInput = document.getElementById('commandInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const agentStatus = document.getElementById('agentStatus');
+        const eventList = document.getElementById('eventList');
+        const eventCount = document.getElementById('eventCount');
+
+        const morningEnergy = document.getElementById('morningEnergy');
+        const afternoonEnergy = document.getElementById('afternoonEnergy');
+        const eveningEnergy = document.getElementById('eveningEnergy');
+
+        // Health Tracker Elements
+        const logPeriodBtn = document.getElementById('logPeriodBtn');
+        const lastPeriodDateInput = document.getElementById('lastPeriodDate');
+        const nextPredictionDiv = document.getElementById('nextPrediction');
+        const avgLengthSpan = document.getElementById('avgCycleLength');
+        const healthAlertDiv = document.getElementById('healthAlert');
+        const healthStatus = document.getElementById('healthStatus');
+        const logsDiv = document.getElementById('cycleLogs');
+        const cyclePhaseSpan = document.getElementById('cyclePhaseSpan'); // NEW
+        const healthTipsDiv = document.getElementById('healthTipsDiv'); // NEW
+        const notiPermBtn = document.getElementById('notiPermBtn'); // NEW
+
+        // Login Elements
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+
+        // AI Profile & Schedule Elements
+        const onboardingModal = document.getElementById('onboardingModal');
+        const onboardingContent = document.getElementById('onboardingContent');
+        const createProfileBtn = document.getElementById('createProfileBtn');
+        const autoScheduleSection = document.getElementById('autoScheduleSection');
+        const aiScheduleContent = document.getElementById('aiScheduleContent');
+        const modifyScheduleBtn = document.getElementById('modifyScheduleBtn');
+        const applyScheduleBtn = document.getElementById('applyScheduleBtn');
+        const scheduleModal = document.getElementById('scheduleModal');
+        const scheduleEditor = document.getElementById('scheduleEditor');
+        const saveScheduleBtn = document.getElementById('saveScheduleBtn');
+        const closeScheduleBtn = document.getElementById('closeScheduleBtn');
+
+        // User Profile Data
+        let userProfile = {
+            profession: '',
+            workType: '', // student, job, freelance, homemaker
+            availability: [],
+            sleepSchedule: { wake: '07:00', sleep: '23:00' },
+            fitnessLevel: 'moderate',
+            preferences: [],
+            dailyRoutine: {},
+            autoGeneratedSchedule: []
+        };
+
+        // --- NEW: Mock Login/Session functions (for persistent data) ---
+        function registerUser() {
+            const name = prompt('Enter your name to create account:');
+            if (!name || !name.trim()) {
+                agentStatus.textContent = '❌ Name is required!';
+                return;
+            }
+
+            const password = prompt('Enter password (कम से कम 4 अक्षर):');
+            if (!password || password.length < 4) {
+                agentStatus.textContent = '❌ Password must be at least 4 characters!';
+                return;
+            }
+
+            // Check if user already exists
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            if (users[name.trim()]) {
+                agentStatus.textContent = '❌ User already exists! Try Login.';
+                return;
+            }
+
+            // Register user
+            users[name.trim()] = {
+                password: password,
+                registeredAt: new Date().toISOString(),
+                userId: 'user-' + Date.now().toString().slice(-8)
+            };
+
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // Log to console
+            console.log('✅ REGISTER SUCCESS:', {
+                username: name.trim(),
+                registeredAt: new Date().toISOString(),
+                storageKey: 'users'
+            });
+
+            agentStatus.textContent = `✅ Account created for "${name.trim()}"! Now click Login.`;
+            alert('अब लॉगिन करें! (Now login with your account)');
+        }
+
+        // --- Gmail Authentication System ---
+        function gmailSignIn() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                alert('❌ Please enter both email and password!');
+                return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@gmail\.com$/;
+            if (!emailRegex.test(email)) {
+                alert('❌ Please use a valid Gmail address!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('gmail_users') || '{}');
+
+            if (!users[email]) {
+                alert('❌ Gmail not registered! Please sign up first.');
+                return;
+            }
+
+            if (users[email].password !== password) {
+                alert('❌ Wrong password!');
+                return;
+            }
+
+            // Login successful
+            localStorage.setItem(USER_KEY, email);
+            localStorage.setItem('mock_user_id', users[email].userId);
+            localStorage.setItem('lastLogin', new Date().toISOString());
+
+            console.log('✅ GMAIL LOGIN SUCCESS:', {
+                email: email,
+                userId: users[email].userId,
+                loginTime: new Date().toLocaleString()
+            });
+
+            alert('✅ Welcome to CalendarAgent! 🎉');
+
+            // Clear modal inputs and close
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('gmailLoginModal').style.display = 'none';
+
+            location.reload();
+        }
+
+        function gmailSignUp() {
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+            if (!email || !password || !confirmPassword) {
+                alert('❌ Please fill all fields!');
+                return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@gmail\.com$/;
+            if (!emailRegex.test(email)) {
+                alert('❌ Please use a valid Gmail address!');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('❌ Password must be at least 6 characters!');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('❌ Passwords do not match!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('gmail_users') || '{}');
+
+            if (users[email]) {
+                alert('❌ This Gmail is already registered! Please login.');
+                return;
+            }
+
+            // Create new user
+            const userId = 'USER_' + Date.now();
+            users[email] = {
+                userId: userId,
+                password: password,
+                createdAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('gmail_users', JSON.stringify(users));
+
+            console.log('✅ GMAIL SIGNUP SUCCESS:', {
+                email: email,
+                userId: userId,
+                signupTime: new Date().toLocaleString()
+            });
+
+            alert('✅ Account created! Logging in...');
+
+            // Clear inputs
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirmPassword').value = '';
+            document.getElementById('signupModal').style.display = 'none';
+
+            // Auto login
+            localStorage.setItem(USER_KEY, email);
+            localStorage.setItem('mock_user_id', userId);
+            localStorage.setItem('lastLogin', new Date().toISOString());
+
+            location.reload();
+        }
+
+        function sendPasswordReset() {
+            const resetEmail = document.getElementById('forgotPasswordEmail').value.trim();
+
+            if (!resetEmail) {
+                agentStatus.textContent = '❌ Please enter your Gmail address!';
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@gmail\.com$/;
+            if (!emailRegex.test(resetEmail)) {
+                agentStatus.textContent = '❌ Please use a valid Gmail address!';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('gmail_users') || '{}');
+
+            if (!users[resetEmail]) {
+                agentStatus.textContent = '❌ This Gmail is not registered!';
+                return;
+            }
+
+            // Simulate sending reset link
+            const resetToken = 'RESET_' + Math.random().toString(36).substr(2, 9);
+            const resetData = JSON.parse(localStorage.getItem('password_resets') || '{}');
+            resetData[resetEmail] = {
+                token: resetToken,
+                expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString() // 30 mins
+            };
+            localStorage.setItem('password_resets', JSON.stringify(resetData));
+
+            agentStatus.textContent = `✅ Reset link sent to ${resetEmail}! (Check console for token)`;
+
+            console.log('📧 PASSWORD RESET EMAIL SENT:', {
+                email: resetEmail,
+                resetToken: resetToken,
+                expiresIn: '30 minutes',
+                instruction: 'Use this token to reset password'
+            });
+
+            // Show new password inputs
+            document.getElementById('forgotStep1').style.display = 'none';
+            document.getElementById('forgotStep2').style.display = 'block';
+        }
+
+        function resetPassword() {
+            const resetToken = document.getElementById('resetToken').value.trim();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+            if (!resetToken || !newPassword || !confirmNewPassword) {
+                agentStatus.textContent = '❌ Please fill all fields!';
+                return;
+            }
+
+            if (newPassword !== confirmNewPassword) {
+                agentStatus.textContent = '❌ Passwords do not match!';
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                agentStatus.textContent = '❌ Password must be at least 6 characters!';
+                return;
+            }
+
+            const resetData = JSON.parse(localStorage.getItem('password_resets') || '{}');
+            let foundEmail = null;
+
+            for (let email in resetData) {
+                if (resetData[email].token === resetToken) {
+                    const expiresAt = new Date(resetData[email].expiresAt);
+                    if (expiresAt > new Date()) {
+                        foundEmail = email;
+                        break;
+                    }
+                }
+            }
+
+            if (!foundEmail) {
+                agentStatus.textContent = '❌ Invalid or expired reset token!';
+                return;
+            }
+
+            // Update password
+            const users = JSON.parse(localStorage.getItem('gmail_users') || '{}');
+            users[foundEmail].password = newPassword;
+            localStorage.setItem('gmail_users', JSON.stringify(users));
+
+            // Remove reset data
+            delete resetData[foundEmail];
+            localStorage.setItem('password_resets', JSON.stringify(resetData));
+
+            agentStatus.textContent = `✅ Password reset successfully! Please login with your new password.`;
+
+            // Close modal
+            setTimeout(() => {
+                document.getElementById('forgotPasswordModal').style.display = 'none';
+                document.getElementById('forgotStep1').style.display = 'block';
+                document.getElementById('forgotStep2').style.display = 'none';
+
+                document.getElementById('forgotPasswordEmail').value = '';
+                document.getElementById('resetToken').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmNewPassword').value = '';
+            }, 1500);
+        }
+
+        function openGmailLoginModal() {
+            document.getElementById('gmailLoginModal').style.display = 'block';
+        }
+
+        function closeGmailLoginModal() {
+            document.getElementById('gmailLoginModal').style.display = 'none';
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function openSignupModal() {
+            document.getElementById('gmailLoginModal').style.display = 'none';
+            document.getElementById('signupModal').style.display = 'block';
+        }
+
+        function closeSignupModal() {
+            document.getElementById('signupModal').style.display = 'none';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirmPassword').value = '';
+        }
+
+        function openForgotPasswordModal() {
+            document.getElementById('gmailLoginModal').style.display = 'none';
+            document.getElementById('forgotPasswordModal').style.display = 'block';
+            document.getElementById('forgotStep1').style.display = 'block';
+            document.getElementById('forgotStep2').style.display = 'none';
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').style.display = 'none';
+            document.getElementById('forgotStep1').style.display = 'block';
+            document.getElementById('forgotStep2').style.display = 'none';
+
+            document.getElementById('forgotPasswordEmail').value = '';
+            document.getElementById('resetToken').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmNewPassword').value = '';
+        }
+
+        function backToGmailLogin() {
+            document.getElementById('signupModal').style.display = 'none';
+            document.getElementById('gmailLoginModal').style.display = 'block';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirmPassword').value = '';
+        }
+
+        function backToLoginFromForgot() {
+            document.getElementById('forgotPasswordModal').style.display = 'none';
+            document.getElementById('gmailLoginModal').style.display = 'block';
+        }
+
+        // --- Password Visibility Toggles ---
+        function toggleLoginPasswordVisibility() {
+            const input = document.getElementById('loginPassword');
+            const icon = document.getElementById('loginPasswordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        function toggleLoginConfirmPasswordVisibility() {
+            // This function is no longer needed - removed from login form
+        }
+
+        function toggleSignupPasswordVisibility() {
+            const input = document.getElementById('signupPassword');
+            const icon = document.getElementById('signupPasswordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        function toggleSignupConfirmPasswordVisibility() {
+            const input = document.getElementById('signupConfirmPassword');
+            const icon = document.getElementById('signupConfirmPasswordIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        // --- Profile Menu Functions ---
+        function openProfileModal() {
+            const email = localStorage.getItem(USER_KEY);
+            const userId = localStorage.getItem('mock_user_id');
+            const users = JSON.parse(localStorage.getItem('gmail_users') || '{}');
+            const userData = users[email];
+
+            document.getElementById('profileEmail').textContent = email;
+            document.getElementById('profileUserId').textContent = userId;
+            document.getElementById('profileMemberDate').textContent = new Date(userData.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            document.getElementById('profileModal').style.display = 'block';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        function updateProfilePic() {
+            const file = document.getElementById('profilePicInput').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const profilePicDisplay = document.getElementById('profilePicDisplay');
+                    profilePicDisplay.style.backgroundImage = `url('${e.target.result}')`;
+                    profilePicDisplay.style.backgroundSize = 'cover';
+                    profilePicDisplay.style.backgroundPosition = 'center';
+                    profilePicDisplay.textContent = '';
+
+                    // Save to localStorage
+                    localStorage.setItem('user_profile_pic_' + localStorage.getItem(USER_KEY), e.target.result);
+                    agentStatus.textContent = '✅ Profile picture updated!';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function openForgotPasswordFromProfile() {
+            closeProfileModal();
+            openForgotPasswordModal();
+        }
+
+        function confirmEraseAllData() {
+            if (confirm('⚠️ Are you sure you want to erase ALL your data? This action cannot be undone!\n\nThis will delete:\n- All your events\n- All your journeys\n- All your schedule\n- All your personal data\n\n(Your period tracking data will be preserved)\n\nType "YES" to confirm')) {
+                const email = localStorage.getItem(USER_KEY);
+
+                // Clear all data except cycle data
+                localStorage.removeItem('user_events_' + email);
+                localStorage.removeItem('user_journeys_' + email);
+                localStorage.removeItem('userSchedule_' + email);
+                localStorage.removeItem('user_profile_pic_' + email);
+                localStorage.removeItem('lastLogin');
+
+                // Reset global variables
+                events = [];
+                journeys = [];
+                userProfile = {
+                    profession: '',
+                    workType: '',
+                    availability: [],
+                    autoGeneratedSchedule: [],
+                    energyPattern: { morning: 'Medium', afternoon: 'High', evening: 'Low' }
+                };
+
+                agentStatus.textContent = '✅ All data erased! Starting fresh...';
+                closeProfileModal();
+
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        }
+
+        // --- Profile Card Functions (Main Screen) ---
+        function showProfileCard() {
+            const email = localStorage.getItem(USER_KEY);
+            const userId = localStorage.getItem('mock_user_id');
+            const users = JSON.parse(localStorage.getItem('gmail_users') || '{}');
+            const userData = users[email];
+
+            document.getElementById('profileEmailCard').textContent = email;
+            document.getElementById('profileUserIdCard').textContent = userId;
+            document.getElementById('profileMemberDateCard').textContent = new Date(userData.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            // Load profile picture if exists
+            const profilePic = localStorage.getItem('user_profile_pic_' + email);
+            const profilePicDisplay = document.getElementById('profilePicDisplayCard');
+            if (profilePic) {
+                profilePicDisplay.style.backgroundImage = `url('${profilePic}')`;
+                profilePicDisplay.style.backgroundSize = 'cover';
+                profilePicDisplay.style.backgroundPosition = 'center';
+                profilePicDisplay.textContent = '';
+            }
+
+            document.getElementById('profileCardSection').style.display = 'block';
+        }
+
+        function hideProfileCard() {
+            document.getElementById('profileCardSection').style.display = 'none';
+        }
+
+        function updateProfilePicCard() {
+            const file = document.getElementById('profilePicInputCard').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const profilePicDisplay = document.getElementById('profilePicDisplayCard');
+                    profilePicDisplay.style.backgroundImage = `url('${e.target.result}')`;
+                    profilePicDisplay.style.backgroundSize = 'cover';
+                    profilePicDisplay.style.backgroundPosition = 'center';
+                    profilePicDisplay.textContent = '';
+
+                    // Save to localStorage
+                    localStorage.setItem('user_profile_pic_' + localStorage.getItem(USER_KEY), e.target.result);
+                    agentStatus.textContent = '✅ Profile picture updated!';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function openForgotPasswordFromProfileCard() {
+            openForgotPasswordModal();
+        }
+
+        function confirmEraseAllDataCard() {
+            confirmEraseAllData();
+        }
+
+        // --- Feedback Functions ---
+        let feedbackRating = 0;
+
+        function openFeedbackModal() {
+            feedbackRating = 0;
+            document.getElementById('feedbackText').value = '';
+            document.getElementById('feedbackRatingDisplay').textContent = 'Select rating';
+            document.getElementById('feedbackModal').style.display = 'block';
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').style.display = 'none';
+            feedbackRating = 0;
+            document.getElementById('feedbackText').value = '';
+            document.getElementById('feedbackRatingDisplay').textContent = 'Select rating';
+        }
+
+        function setFeedbackRating(rating) {
+            feedbackRating = rating;
+            document.getElementById('feedbackRatingDisplay').textContent = `Rating: ${rating}/5 ⭐`;
+        }
+
+        function submitFeedback() {
+            const email = localStorage.getItem(USER_KEY) || 'Guest User';
+            const text = document.getElementById('feedbackText').value.trim();
+
+            if (!feedbackRating) {
+                agentStatus.textContent = '❌ Please select a rating!';
+                return;
+            }
+
+            if (!text) {
+                agentStatus.textContent = '❌ Please write your feedback!';
+                return;
+            }
+
+            // Mock email sending
+            const feedbackData = {
+                fromEmail: email,
+                rating: feedbackRating,
+                message: text,
+                timestamp: new Date().toISOString(),
+                toEmail: 'devamritanshu@gmail.com'
+            };
+
+            console.log('📧 FEEDBACK SENT TO:', feedbackData.toEmail);
+            console.log('💬 FEEDBACK DATA:', feedbackData);
+
+            // Save to localStorage for record
+            let allFeedbacks = JSON.parse(localStorage.getItem('all_feedbacks') || '[]');
+            allFeedbacks.push(feedbackData);
+            localStorage.setItem('all_feedbacks', JSON.stringify(allFeedbacks));
+
+            agentStatus.textContent = `✅ Thank you for your feedback! We've received your ${feedbackRating}⭐ rating and will improve accordingly.`;
+
+            setTimeout(() => {
+                closeFeedbackModal();
+            }, 2000);
+        }
+
+        function mockLogin() {
+            openGmailLoginModal();
+        }
+
+        function mockLogout() {
+            const user = localStorage.getItem(USER_KEY);
+            if (confirm('क्या आप लॉग आउट करना चाहते हैं? (Logout and clear session?)')) {
+                console.log('📝 LOGOUT LOG:', {
+                    username: user,
+                    logoutTime: new Date().toLocaleString(),
+                    dataCleared: true
+                });
+
+                localStorage.removeItem(USER_KEY);
+                localStorage.removeItem('mock_user_id');
+                localStorage.removeItem('lastLogin');
+                // Note: NOT clearing CYCLE_KEY - user data persists even after logout
+
+                agentStatus.textContent = '✅ Logged out successfully. आपका डेटा सुरक्षित है।';
+                location.reload();
+            }
+        }
+
+        function loadSession() {
+            const email = localStorage.getItem(USER_KEY);
+            const gmailLoginBtn = document.getElementById('gmailLoginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const profileMenuBtn = document.getElementById('profileMenuBtn');
+            const headerProfilePic = document.getElementById('headerProfilePic');
+
+            if (email) {
+                const userId = localStorage.getItem('mock_user_id');
+                const lastLogin = localStorage.getItem('lastLogin');
+
+                userIdDisplay.innerHTML = `Welcome: <span class="font-bold text-blue-300">${email.split('@')[0]}</span>`;
+                gmailLoginBtn.style.display = 'none';
+                logoutBtn.classList.remove('hidden');
+                profileMenuBtn.classList.remove('hidden');
+                headerProfilePic.classList.remove('hidden');
+
+                // Load profile picture from localStorage if exists
+                const profilePic = localStorage.getItem('user_profile_pic_' + email);
+                if (profilePic) {
+                    headerProfilePic.style.backgroundImage = `url('${profilePic}')`;
+                    headerProfilePic.style.backgroundSize = 'cover';
+                    headerProfilePic.textContent = '';
+                }
+
+                // Show profile card on main screen
+                showProfileCard();
+
+                console.log('🔐 SESSION LOADED:', {
+                    email: email,
+                    userId: userId,
+                    sessionStarted: lastLogin
+                });
+            } else {
+                userIdDisplay.innerHTML = 'Status: Logged Out';
+                gmailLoginBtn.style.display = 'block';
+                logoutBtn.classList.add('hidden');
+                profileMenuBtn.classList.add('hidden');
+                headerProfilePic.classList.add('hidden');
+
+                // Hide profile card on main screen
+                hideProfileCard();
+            }
+            // Ensure visibility of the notification button only if logged in
+            notiPermBtn.disabled = !email;
+        }
+
+        // --- AI PROFILING & SCHEDULE GENERATION SYSTEM ---
+
+        // Humanoid AI messages for each step
+        const aiMessages = {
+            welcome: `👋 Hey there! I'm your AI scheduling assistant. I'm here to help you create the perfect weekly schedule tailored just for you! 
+
+Let's start by understanding who you are and how you work. This will help me create a schedule that fits YOUR lifestyle, not the other way around.
+
+Ready? Let's begin! 🚀`,
+
+            profession: `🎯 First things first - what's your current situation?`,
+
+            workHours: `⏰ Got it! Now, let's talk about your typical work/study hours. What times do you usually work or study?`,
+
+            routine: `📋 Great! Now I'd love to know about your daily routine. What are the typical tasks and activities you do every day?`,
+
+            habits: `💪 And what about your personal habits? Do you exercise, meditate, or have any other important activities?`,
+
+            analysis: `🤖 Analyzing your profile... Creating your personalized weekly schedule...`,
+
+            ready: `✨ Perfect! Here's your AI-generated weekly schedule based on YOUR lifestyle!`
+        };
+
+        // AI Profiling Step 1: Work Type
+        function startAIProfiler() {
+            if (!localStorage.getItem(USER_KEY)) {
+                agentStatus.textContent = '❌ Please login first to create your profile.';
+                return;
+            }
+
+            onboardingModal.classList.remove('hidden');
+            showProfilerStep('profession');
+        }
+
+        function showProfilerStep(step) {
+            onboardingContent.innerHTML = '';
+
+            if (step === 'profession') {
+                onboardingContent.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="text-lg font-bold text-purple-400 mb-3">${aiMessages.welcome}</div>
+                        
+                        <div class="text-sm text-gray-300 mb-4">${aiMessages.profession}</div>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="selectProfession('student')" class="professionBtn p-3 rounded-lg bg-blue-600/30 hover:bg-blue-600/60 border border-blue-500 text-left">
+                                <div class="font-bold">👨‍🎓 Student</div>
+                                <div class="text-xs text-gray-300">School/College</div>
+                            </button>
+                            <button onclick="selectProfession('job')" class="professionBtn p-3 rounded-lg bg-green-600/30 hover:bg-green-600/60 border border-green-500 text-left">
+                                <div class="font-bold">💼 Job Worker</div>
+                                <div class="text-xs text-gray-300">9-5 Employee</div>
+                            </button>
+                            <button onclick="selectProfession('freelance')" class="professionBtn p-3 rounded-lg bg-yellow-600/30 hover:bg-yellow-600/60 border border-yellow-500 text-left">
+                                <div class="font-bold">🚀 Freelancer</div>
+                                <div class="text-xs text-gray-300">Own Schedule</div>
+                            </button>
+                            <button onclick="selectProfession('homemaker')" class="professionBtn p-3 rounded-lg bg-pink-600/30 hover:bg-pink-600/60 border border-pink-500 text-left">
+                                <div class="font-bold">🏠 Homemaker</div>
+                                <div class="text-xs text-gray-300">Home Activities</div>
+                            </button>
+                        </div>
+
+                        <button onclick="selectProfession('other')" class="w-full p-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm">
+                            Other
+                        </button>
+                    </div>
+                `;
+            }
+            else if (step === 'workHours') {
+                onboardingContent.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="text-lg font-bold text-purple-400">${aiMessages.workHours}</div>
+                        
+                        <div class="space-y-3">
+                            <label class="block">
+                                <span class="text-gray-300 text-sm">📅 Work Start Time</span>
+                                <input type="time" id="workStart" value="09:00" class="w-full p-2 mt-1 bg-gray-700 text-white rounded" />
+                            </label>
+                            
+                            <label class="block">
+                                <span class="text-gray-300 text-sm">📅 Work End Time</span>
+                                <input type="time" id="workEnd" value="17:00" class="w-full p-2 mt-1 bg-gray-700 text-white rounded" />
+                            </label>
+
+                            <label class="block">
+                                <span class="text-gray-300 text-sm">😴 Wake Up Time</span>
+                                <input type="time" id="wakeUpTime" value="07:00" class="w-full p-2 mt-1 bg-gray-700 text-white rounded" />
+                            </label>
+
+                            <label class="block">
+                                <span class="text-gray-300 text-sm">🌙 Sleep Time</span>
+                                <input type="time" id="sleepTime" value="23:00" class="w-full p-2 mt-1 bg-gray-700 text-white rounded" />
+                            </label>
+
+                            <label class="block">
+                                <span class="text-gray-300 text-sm">💪 Fitness Level</span>
+                                <select id="fitnessLevel" class="w-full p-2 mt-1 bg-gray-700 text-white rounded">
+                                    <option value="beginner">Beginner</option>
+                                    <option value="moderate" selected>Moderate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <button onclick="completeWorkHours()" class="w-full p-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold">
+                            Next ➜
+                        </button>
+                    </div>
+                `;
+            }
+            else if (step === 'routine') {
+                onboardingContent.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="text-lg font-bold text-purple-400">${aiMessages.routine}</div>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="exercise" />
+                                <span class="text-gray-300">💪 Exercise/Gym</span>
+                            </label>
+                            
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="meditation" />
+                                <span class="text-gray-300">🧘 Meditation/Yoga</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="cooking" />
+                                <span class="text-gray-300">🍳 Cooking</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="reading" />
+                                <span class="text-gray-300">📚 Reading/Learning</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="socializing" />
+                                <span class="text-gray-300">👥 Socializing</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="hobby" />
+                                <span class="text-gray-300">🎨 Hobbies/Creative</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="shopping" />
+                                <span class="text-gray-300">🛒 Shopping/Errands</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="routineCheckbox" value="familytime" />
+                                <span class="text-gray-300">👨‍👩‍👧‍👦 Family Time</span>
+                            </label>
+                        </div>
+
+                        <button onclick="completeRoutine()" class="w-full p-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold">
+                            Generate My Schedule 🚀
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function selectProfession(type) {
+            userProfile.workType = type;
+            showProfilerStep('workHours');
+        }
+
+        function completeWorkHours() {
+            userProfile.sleepSchedule = {
+                wake: document.getElementById('wakeUpTime').value,
+                sleep: document.getElementById('sleepTime').value
+            };
+            userProfile.fitnessLevel = document.getElementById('fitnessLevel').value;
+            showProfilerStep('routine');
+        }
+
+        function completeRoutine() {
+            const selected = Array.from(document.querySelectorAll('.routineCheckbox:checked')).map(c => c.value);
+            userProfile.preferences = selected;
+
+            onboardingContent.innerHTML = `
+                <div class="space-y-4 text-center">
+                    <div class="text-2xl">🤖 ${aiMessages.analysis}</div>
+                    <div class="animate-pulse text-gray-400">Creating your perfect schedule...</div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                generateAISchedule();
+            }, 2000);
+        }
+
+        function generateAISchedule() {
+            onboardingModal.classList.add('hidden');
+            autoScheduleSection.classList.remove('hidden');
+
+            // Create intelligent schedule based on profile
+            const schedule = [];
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+            days.forEach((day, index) => {
+                const daySchedule = generateDaySchedule(day, index);
+                schedule.push(...daySchedule);
+            });
+
+            userProfile.autoGeneratedSchedule = schedule;
+
+            // Display the schedule
+            displayAutoSchedule(schedule);
+        }
+
+        function generateDaySchedule(day, dayIndex) {
+            const daySchedule = [];
+            const [wakeHour, wakeMin] = userProfile.sleepSchedule.wake.split(':').map(Number);
+            const isFriday = dayIndex === 4;
+            const isSaturday = dayIndex === 5;
+            const isSunday = dayIndex === 6;
+
+            // Morning Routine (Wake up + breakfast + exercise if gym in preferences)
+            daySchedule.push({
+                day,
+                time: userProfile.sleepSchedule.wake,
+                name: '☀️ Wake Up & Morning Routine',
+                duration: 60,
+                priority: 'high',
+                category: 'wellness'
+            });
+
+            // Exercise/Gym (if selected)
+            if (userProfile.preferences.includes('exercise')) {
+                const exerciseTime = addMinutes(userProfile.sleepSchedule.wake, 90);
+                daySchedule.push({
+                    day,
+                    time: exerciseTime,
+                    name: '💪 ' + (userProfile.fitnessLevel === 'advanced' ? 'Intense Workout' : 'Moderate Exercise'),
+                    duration: userProfile.fitnessLevel === 'beginner' ? 30 : userProfile.fitnessLevel === 'moderate' ? 45 : 60,
+                    priority: 'high',
+                    category: 'fitness'
+                });
+            }
+
+            // Work/Study blocks (skip weekends for non-freelancers)
+            if (!isSaturday && !isSunday) {
+                if (userProfile.workType !== 'freelance' && userProfile.workType !== 'homemaker') {
+                    daySchedule.push({
+                        day,
+                        time: '09:00',
+                        name: userProfile.workType === 'student' ? '📚 Classes/Study Time' : '💼 Work Hours',
+                        duration: 300,
+                        priority: 'high',
+                        category: 'work'
+                    });
+
+                    // Lunch break
+                    daySchedule.push({
+                        day,
+                        time: '12:30',
+                        name: '🍽️ Lunch Break',
+                        duration: 45,
+                        priority: 'medium',
+                        category: 'rest'
+                    });
+
+                    daySchedule.push({
+                        day,
+                        time: '14:00',
+                        name: userProfile.workType === 'student' ? '📚 More Study' : '💼 Continued Work',
+                        duration: 240,
+                        priority: 'high',
+                        category: 'work'
+                    });
+                }
+            }
+
+            // Afternoon activities
+            if (userProfile.preferences.includes('meditation')) {
+                daySchedule.push({
+                    day,
+                    time: '18:00',
+                    name: '🧘 Meditation/Yoga',
+                    duration: 30,
+                    priority: 'medium',
+                    category: 'wellness'
+                });
+            }
+
+            // Evening preferences
+            if (userProfile.preferences.includes('reading')) {
+                daySchedule.push({
+                    day,
+                    time: '19:00',
+                    name: '📚 Reading/Learning',
+                    duration: 45,
+                    priority: 'medium',
+                    category: 'personal'
+                });
+            }
+
+            if (userProfile.preferences.includes('hobby')) {
+                const hobbyTime = isFriday || isSaturday ? '20:00' : '20:30';
+                daySchedule.push({
+                    day,
+                    time: hobbyTime,
+                    name: '🎨 Creative Time/Hobby',
+                    duration: 60,
+                    priority: 'low',
+                    category: 'personal'
+                });
+            }
+
+            if (userProfile.preferences.includes('familytime') && (isFriday || isSaturday || isSunday)) {
+                daySchedule.push({
+                    day,
+                    time: '20:00',
+                    name: '👨‍👩‍👧‍👦 Family Time',
+                    duration: 90,
+                    priority: 'high',
+                    category: 'personal'
+                });
+            }
+
+            // Dinner
+            daySchedule.push({
+                day,
+                time: '21:00',
+                name: '🍽️ Dinner',
+                duration: 45,
+                priority: 'high',
+                category: 'wellness'
+            });
+
+            // Sleep prep
+            daySchedule.push({
+                day,
+                time: userProfile.sleepSchedule.sleep,
+                name: '😴 Sleep Prep & Bedtime',
+                duration: 30,
+                priority: 'high',
+                category: 'wellness'
+            });
+
+            return daySchedule;
+        }
+
+        function addMinutes(timeStr, minutes) {
+            const [h, m] = timeStr.split(':').map(Number);
+            const date = new Date(2024, 0, 1, h, m);
+            date.setMinutes(date.getMinutes() + minutes);
+            return date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+        }
+
+        function displayAutoSchedule(schedule) {
+            aiScheduleContent.innerHTML = '';
+
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+            days.forEach(day => {
+                const dayEvents = schedule.filter(e => e.day === day);
+
+                aiScheduleContent.innerHTML += `
+                    <div class="bg-gray-800/50 p-4 rounded-lg border-l-4 border-blue-500">
+                        <h4 class="font-bold text-blue-300 mb-2">${day}</h4>
+                        <div class="space-y-2">
+                            ${dayEvents.map(event => `
+                                <div class="flex justify-between items-start text-sm bg-gray-700/30 p-2 rounded">
+                                    <div>
+                                        <div class="font-semibold text-gray-200">${event.name}</div>
+                                        <div class="text-xs text-gray-400">${event.time} • ${event.duration} mins</div>
+                                    </div>
+                                    <span class="text-xs bg-${getPriorityColor(event.priority)} px-2 py-1 rounded">${event.priority}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            agentStatus.textContent = `✨ ${aiMessages.ready}`;
+        }
+
+        function getPriorityColor(priority) {
+            const colors = { high: 'red-500/30', medium: 'yellow-500/30', low: 'green-500/30' };
+            return colors[priority] || 'gray-500/30';
+        }
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        agentStatus.textContent = '🔔 Notification permission granted.';
+                    } else {
+                        agentStatus.textContent = '❌ Notification permission denied. Alerts will not work.';
+                    }
+                });
+            } else {
+                agentStatus.textContent = '❌ Browser does not support notifications.';
+            }
+        }
+
+        function sendNotification(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, { body: body, icon: 'https://placehold.co/48x48/ff69b4/white?text=A' });
+            }
+        }
+
+        // --- Helper Functions ---
+        function daysBetween(date1, date2) {
+            // Returns positive difference in days
+            const diffTime = Math.abs(date2.getTime() - date1.getTime());
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function loadCycleData() {
+            const name = localStorage.getItem(USER_KEY);
+            if (!name) return; // Only load if session exists
+
+            try {
+                // Use a key unique to the logged-in user if a real system were in place.
+                // For this mock, we rely on the generic CYCLE_KEY after checking login.
+                const data = JSON.parse(localStorage.getItem(CYCLE_KEY) || '[]');
+                // Convert ISO strings back to Date objects and sort oldest first
+                cycleData = data.map(d => new Date(d)).sort((a, b) => a - b);
+            } catch (e) {
+                console.error("Failed to load cycle data:", e);
+                cycleData = [];
+            }
+        }
+
+        // --- IMPROVED: Cycle Phase and AI Health Tips (Enhanced AI Logic) ---
+        function getCyclePhaseAndTips(daysUntilNext, avgLength) {
+            let phase = '📍 Awaiting Data';
+            let tips = 'Log your period dates to receive personalized tips.';
+            let emoji = '❓';
+
+            if (avgLength === 'N/A' || avgLength <= 0) {
+                return { phase, tips, emoji };
+            }
+
+            const dayInCycle = avgLength - daysUntilNext;
+            const safePercentage = Math.round((dayInCycle / avgLength) * 100);
+
+            // Enhanced Phase Detection with precise ranges
+            if (daysUntilNext <= 0 && daysUntilNext >= -5) {
+                phase = '🩸 Menstrual Phase (1-5 days)';
+                emoji = '🩸';
+                tips = '🏥 Self-Care Tips:\n• Rest & hydrate well\n• Warm compress for cramps\n• Iron-rich foods: spinach, dates, red meat\n• Light yoga, gentle stretching\n• Avoid intense workouts\n• Track: Heavy? Light? Duration?';
+
+            } else if (dayInCycle >= 1 && dayInCycle <= 7) {
+                phase = '📍 Early Menstrual (Days 1-7)';
+                emoji = '🩸';
+                tips = '💪 Recovery Tips:\n• Eat iron + Vitamin C\n• Stay hydrated (8+ glasses)\n• Light cardio OK\n• Prioritize sleep (8-9 hrs)\n• Manage pain naturally';
+
+            } else if (dayInCycle > 7 && dayInCycle <= 14) {
+                phase = '📈 Follicular Phase (Days 8-14)';
+                emoji = '⬆️';
+                tips = '🚀 Peak Energy Phase!\n• BEST time for intense workouts\n• Your confidence is HIGH\n• Perfect for new projects\n• Eat: Salads, lean proteins\n• Skin looks best - skincare routine!\n• Mood: Optimistic & Social';
+
+            } else if (dayInCycle > 14 && dayInCycle <= 17) {
+                phase = '🔥 Ovulation Phase (Days 14-17)';
+                emoji = '🔥';
+                tips = '💪 Peak Performance Days!\n• MAXIMUM energy & strength\n• Best time for: Workouts, meetings, presentations\n• Hormones: Estrogen at highest\n• Nutrition: Balanced proteins & whole grains\n• Social: You\'re most outgoing!\n• Skin: Clearest of cycle';
+
+            } else if (dayInCycle > 17 && dayInCycle < avgLength) {
+                phase = '⬇️ Luteal Phase (Days 18-28)';
+                emoji = '⬇️';
+                tips = '🛑 Pre-PMS Phase - Plan Ahead:\n• Energy DECREASES gradually\n• Mood: More introspective\n• Cravings: More carbs needed\n• Magnesium foods: Dark chocolate, almonds\n• Sleep: Need MORE rest\n• Exercise: Yoga, swimming (not intense)\n• Work: Schedule lighter tasks\n• Social: Prefer quiet time';
+
+            } else {
+                phase = '⚠️ PMS Alert (Last 5 days)';
+                emoji = '⚠️';
+                tips = '🆘 PMS Management:\n• VERY IMPORTANT: Extra self-care\n• Magnesium supplement (200-400mg)\n• Reduce caffeine & sugar\n• Sleep 8-10 hours\n• Emotional support from friends\n• Light exercise only\n• Track: Mood, cravings, bloating\n• Be kind to yourself!';
+            }
+
+            return { phase, tips, emoji };
+        }
+
+        function calculatePrediction() {
+            if (cycleData.length < 1) {
+                return { nextDate: null, length: 'N/A', daysUntilNext: 'N/A', accuracy: 0 };
+            }
+
+            if (cycleData.length < 2) {
+                // With just 1 log, assume standard 28-day cycle
+                const lastDate = cycleData[0];
+                const nextDate = new Date(lastDate);
+                nextDate.setDate(nextDate.getDate() + 28);
+
+                const today = new Date();
+                today.setHours(12, 0, 0, 0);
+                const daysUntilNext = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+                return {
+                    nextDate,
+                    length: 28,
+                    daysUntilNext,
+                    accuracy: 40 // Lower accuracy with 1 log
+                };
+            }
+
+            // Calculate average cycle length with 2+ logs
+            let totalLength = 0;
+            let cycles = 0;
+            for (let i = 1; i < cycleData.length; i++) {
+                totalLength += daysBetween(cycleData[i - 1], cycleData[i]);
+                cycles++;
+            }
+            const avgLength = cycles > 0 ? Math.round(totalLength / cycles) : 28;
+            const accuracy = Math.min(95, 50 + (cycleData.length * 10)); // Increases with more data
+
+            const lastDate = cycleData[cycleData.length - 1];
+            const nextDate = new Date(lastDate);
+            nextDate.setDate(nextDate.getDate() + avgLength);
+
+            const today = new Date();
+            today.setHours(12, 0, 0, 0);
+            const daysUntilNext = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+            return { nextDate, length: avgLength, daysUntilNext, accuracy };
+        }
+
+        // --- Multi-Person Cycle Tracking ---
+        let selectedCyclePerson = 'Me';
+        let cyclesByPerson = {};
+
+        function loadCycleDataMultiPerson() {
+            const email = localStorage.getItem(USER_KEY);
+            if (!email) return;
+
+            const saved = localStorage.getItem('cycles_by_person_' + email);
+            cyclesByPerson = saved ? JSON.parse(saved) : { 'Me': [] };
+
+            if (!cyclesByPerson['Me']) {
+                cyclesByPerson['Me'] = [];
+            }
+        }
+
+        function saveCycleDataMultiPerson() {
+            const email = localStorage.getItem(USER_KEY);
+            if (email) {
+                localStorage.setItem('cycles_by_person_' + email, JSON.stringify(cyclesByPerson));
+            }
+        }
+
+        function setCyclePerson(name) {
+            selectedCyclePerson = name;
+            document.getElementById('selectedPersonDisplay').textContent = name;
+            cycleData = cyclesByPerson[name] || [];
+            renderHealthTracker();
+        }
+
+        function selectCyclePerson() {
+            const name = document.getElementById('cyclePersonName').value.trim();
+            if (!name) {
+                agentStatus.textContent = '❌ Please enter a name!';
+                return;
+            }
+
+            if (cyclesByPerson[name]) {
+                agentStatus.textContent = `⚠️ ${name} is already added!`;
+                return;
+            }
+
+            cyclesByPerson[name] = [];
+            saveCycleDataMultiPerson();
+            addPersonButton(name);
+            document.getElementById('cyclePersonName').value = '';
+            agentStatus.textContent = `✅ Added ${name}!`;
+        }
+
+        function addPersonButton(name) {
+            const personsList = document.getElementById('personsList');
+            const btn = document.createElement('button');
+            btn.onclick = () => setCyclePerson(name);
+            btn.className = 'px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700';
+            btn.textContent = `👥 ${name}`;
+            personsList.appendChild(btn);
+        }
+
+        function logPeriodStart() {
+            if (!localStorage.getItem(USER_KEY)) {
+                agentStatus.textContent = '❌ Please Login to log health data.';
+                return;
+            }
+
+            const dateInput = lastPeriodDateInput;
+            const selectedDate = new Date(dateInput.value + 'T12:00:00');
+
+            if (!dateInput.value) {
+                document.getElementById('logStatus').textContent = '❌ Please select a date!';
+                return;
+            }
+
+            if (isNaN(selectedDate)) {
+                document.getElementById('logStatus').textContent = '❌ Invalid date format!';
+                return;
+            }
+
+            if (selectedDate > new Date()) {
+                document.getElementById('logStatus').textContent = '❌ Cannot log future dates!';
+                return;
+            }
+
+            // Check if date already logged
+            if (cycleData.some(d => d.toDateString() === selectedDate.toDateString())) {
+                document.getElementById('logStatus').textContent = '⚠️ This date is already logged for ' + selectedCyclePerson + '!';
+                return;
+            }
+
+            // Add the date
+            cycleData.push(selectedDate);
+            cycleData.sort((a, b) => a - b);
+
+            // Save to multi-person system
+            cyclesByPerson[selectedCyclePerson] = cycleData;
+            saveCycleDataMultiPerson();
+
+            // Keep only last 12 cycles for analysis
+            if (cycleData.length > 12) {
+                cycleData = cycleData.slice(cycleData.length - 12);
+            }
+
+            // Save to localStorage
+            localStorage.setItem(CYCLE_KEY, JSON.stringify(cycleData.map(d => d.toISOString())));
+
+            // Reset input
+            dateInput.value = '';
+            document.getElementById('logStatus').textContent = `✅ Period logged! (${cycleData.length} total logs)`;
+
+            console.log('📝 Period Logged:', {
+                date: selectedDate.toDateString(),
+                totalLogs: cycleData.length,
+                time: new Date().toLocaleString()
+            });
+
+            renderHealthTracker();
+        }
+
+        function renderHealthTracker() {
+            const { nextDate, length, daysUntilNext, accuracy } = calculatePrediction();
+
+            // Update cycle length display
+            const lengthText = length === 'N/A' ? '— days' : `${length} days`;
+            document.getElementById('avgCycleLength').textContent = lengthText;
+
+            // Update next prediction
+            if (nextDate && daysUntilNext !== 'N/A') {
+                const nextDateStr = nextDate.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                const countdown = daysUntilNext <= 0
+                    ? `🚨 Today or started ${Math.abs(daysUntilNext)} days ago`
+                    : `📅 In ${daysUntilNext} day${daysUntilNext !== 1 ? 's' : ''}`;
+
+                document.getElementById('nextPrediction').innerHTML = `
+                    <div>${nextDateStr}</div>
+                    <div class="text-xs text-gray-400">${countdown}</div>
+                    <div class="text-xs text-green-400">${accuracy}% accurate</div>
+                `;
+            } else {
+                document.getElementById('nextPrediction').textContent = 'Log your first period to start!';
+            }
+
+            // Update phase and tips
+            if (nextDate && daysUntilNext !== 'N/A') {
+                const { phase, tips, emoji } = getCyclePhaseAndTips(daysUntilNext, length);
+
+                document.getElementById('cyclePhaseSpan').textContent = phase;
+                document.getElementById('healthTipsText').innerHTML = `<pre class="text-xs whitespace-pre-wrap font-mono">${tips}</pre>`;
+
+                // Alert logic
+                let showAlert = false;
+                let alertMsg = '';
+
+                if (daysUntilNext <= 7 && daysUntilNext > 0) {
+                    showAlert = true;
+                    alertMsg = `⚠️ Period starting in ${daysUntilNext} days. Prepare!`;
+                } else if (daysUntilNext <= 0 && daysUntilNext >= -5) {
+                    showAlert = true;
+                    alertMsg = `🩸 Period active or just ended. Take care of yourself!`;
+                }
+
+                if (showAlert) {
+                    document.getElementById('healthAlert').innerHTML = `
+                        <div class="p-3 bg-pink-700/40 rounded-lg border border-pink-500 text-pink-200 flex items-center gap-2 animate-pulse">
+                            <span class="text-lg">🔔</span>
+                            <span>${alertMsg}</span>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('healthAlert').innerHTML = `
+                        <div class="p-3 bg-green-700/30 rounded-lg border border-green-500/50 text-green-300 text-sm text-center">
+                            ✅ Cycle being monitored. All normal!
+                        </div>
+                    `;
+                }
+            } else {
+                document.getElementById('cyclePhaseSpan').textContent = '📍 Awaiting Data';
+                document.getElementById('healthTipsText').textContent = 'Log your period dates to receive personalized tips.';
+                document.getElementById('healthAlert').innerHTML = `
+                    <div class="text-gray-400 text-sm text-center p-3">
+                        📋 Log your period dates to get started
+                    </div>
+                `;
+            }
+
+            // Update logged dates
+            const logsHTML = cycleData.length === 0
+                ? '<span class="text-gray-500">No logs yet</span>'
+                : cycleData.map(d => `
+                    <span class="inline-block bg-gradient-to-r from-pink-600 to-purple-600 text-white text-xs px-2 py-1 rounded-full">
+                        ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    </span>
+                `).join('');
+
+            document.getElementById('cycleLogs').innerHTML = logsHTML;
+
+            // Update health status
+            if (cycleData.length < 2) {
+                document.getElementById('healthStatus').textContent = `📊 Log ${2 - cycleData.length} more period(s) for accurate predictions`;
+            } else {
+                document.getElementById('healthStatus').textContent = `✅ Prediction based on ${cycleData.length} logged cycles`;
+            }
+        }
+
+
+        // --- Core Agent Logic (Simplified Mock-up) ---
+        function renderEvents() {
+            eventCount.textContent = events.length + ' Events';
+            if (events.length === 0) {
+                eventList.innerHTML = '<div class="text-gray-400 p-4">Your calendar is currently empty. Start scheduling!</div>';
+                return;
+            }
+            // Sort events by time (mock sorting for display)
+            const sortedEvents = [...events].sort((a, b) => new Date(a.time) - new Date(b.time));
+
+            eventList.innerHTML = sortedEvents.map((event, idx) => `
+                <div class="p-4 rounded-lg flex justify-between items-center border-l-4 ${event.priority === 'high' ? 'border-red-500 bg-red-900/10' :
+                    event.priority === 'medium' ? 'border-blue-500 bg-blue-900/10' :
+                        'border-green-500 bg-green-900/10'
+                } shadow-md">
+                    <div>
+                        <div class="font-bold text-lg">${event.name}</div>
+                        <div class="text-sm text-gray-400">
+                            ${new Date(event.time).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                            <span class="mx-2">•</span>
+                            ${event.duration} min
+                            <span class="mx-2">•</span>
+                            Priority: ${event.priority}
+                        </div>
+                    </div>
+                    <button onclick="deleteEvent(${event.id})" class="btn px-3 py-1 rounded bg-gray-700/50 hover:bg-gray-700 text-sm">
+                        Delete
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteEvent(idToDelete) {
+            events = events.filter(event => event.id !== idToDelete);
+            agentStatus.textContent = '✅ Event deleted successfully.';
+            renderEvents();
+        }
+
+        // Mock optimization based on energy and simple day parsing
+        function processCommand() {
+            if (!localStorage.getItem(USER_KEY)) {
+                agentStatus.textContent = '❌ Please Login to use the scheduling agent.';
+                return;
+            }
+
+            const text = commandInput.value.trim().toLowerCase();
+            if (!text) {
+                agentStatus.textContent = '❌ Please enter a command.';
+                return;
+            }
+
+            // Mock LLM/NLU Parsing
+            const now = new Date();
+            let suggestedTime = now;
+            let duration = 60;
+            let priority = 'medium';
+            let name = 'Task: ' + text.substring(0, 30);
+
+            // Simple Parsing for scheduling logic
+            if (text.includes('deep work')) { name = 'Deep Work'; priority = 'high'; }
+            if (text.includes('gym') || text.includes('workout')) { name = 'Workout'; }
+            if (text.includes('45')) { duration = 45; }
+            if (text.includes('90')) { duration = 90; }
+            if (text.includes('high')) { priority = 'high'; }
+
+            // Mock AI Optimization: Check energy
+            if (priority === 'high' || name.includes('Deep Work')) {
+                const currentHour = now.getHours();
+                let timeKey = 'morning';
+                if (currentHour >= 12 && currentHour < 17) timeKey = 'afternoon';
+                else if (currentHour >= 17) timeKey = 'evening';
+
+                // If current time is low energy, shift to next high energy slot (mock)
+                if (energyPattern[timeKey] === 'Low') {
+                    agentStatus.textContent = `⚠️ Low energy detected. Shifting ${name} to the next High Energy slot.`;
+                    // Mock: shift 3 hours ahead for next time slot
+                    suggestedTime = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+                }
+            }
+
+            // Generate a unique ID for deletion
+            const newId = Date.now();
+
+            const event = {
+                id: newId,
+                name: name,
+                time: suggestedTime.toISOString(),
+                duration: duration,
+                priority: priority
+            };
+
+            events.push(event);
+            agentStatus.textContent = `✅ Event scheduled! Agent placed "${event.name}" (Priority: ${event.priority}). New time: ${new Date(event.time).toLocaleTimeString()}.`;
+            commandInput.value = '';
+            renderEvents();
+        }
+
+        // Voice command (demo - just capturing text)
+        function startVoiceCommand() {
+            if (!localStorage.getItem(USER_KEY)) {
+                agentStatus.textContent = '❌ Please Login to use voice commands.';
+                return;
+            }
+            if (!('webkitSpeechRecognition' in window)) {
+                agentStatus.textContent = '❌ Speech recognition not supported in this browser.';
+                return;
+            }
+
+            const SpeechRecognition = window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'hi-IN'; // Set for Hindi/Hinglish
+
+            agentStatus.textContent = '🎤 Listening... Speak your command now.';
+            voiceBtn.disabled = true;
+            sendBtn.disabled = true;
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                commandInput.value = transcript;
+                agentStatus.textContent = `🎤 Command captured: "${transcript}". Click Send to schedule.`;
+                voiceBtn.disabled = false;
+                sendBtn.disabled = false;
+            };
+
+            recognition.onerror = (event) => {
+                agentStatus.textContent = `❌ Voice error: ${event.error}`;
+                voiceBtn.disabled = false;
+                sendBtn.disabled = false;
+            };
+
+            recognition.onend = () => {
+                voiceBtn.disabled = false;
+                sendBtn.disabled = false;
+            };
+
+            recognition.start();
+        }
+
+        // --- Event Listeners and Initialization ---
+
+        // Energy controls setup
+        function updateEnergyPattern() {
+            energyPattern = {
+                morning: morningEnergy.value,
+                afternoon: afternoonEnergy.value,
+                evening: eveningEnergy.value
+            };
+        }
+        morningEnergy.addEventListener('change', updateEnergyPattern);
+        afternoonEnergy.addEventListener('change', updateEnergyPattern);
+        eveningEnergy.addEventListener('change', updateEnergyPattern);
+
+        // Symptom tracking
+        document.querySelectorAll('.symptom-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const symptom = this.dataset.symptom;
+                this.classList.toggle('bg-purple-600');
+                this.classList.toggle('bg-gray-600');
+
+                const selected = Array.from(document.querySelectorAll('.symptom-btn.bg-purple-600'))
+                    .map(b => b.dataset.symptom);
+
+                if (selected.length > 0) {
+                    document.getElementById('symptomStatus').textContent = `✅ Logged: ${selected.join(', ')}`;
+                    localStorage.setItem('symptoms_' + new Date().toDateString(), JSON.stringify(selected));
+                } else {
+                    document.getElementById('symptomStatus').textContent = 'Select symptoms to track';
+                }
+            });
+        });
+
+        // Login/Register Listeners
+        loginBtn.addEventListener('click', () => {
+            const choice = prompt('1 = Login, 2 = Register');
+            if (choice === '1') mockLogin();
+            else if (choice === '2') registerUser();
+        });
+        registerBtn.addEventListener('click', registerUser);
+
+        // Core Agent Listeners
+        sendBtn.addEventListener('click', processCommand);
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processCommand();
+        });
+        voiceBtn.addEventListener('click', startVoiceCommand);
+
+        // AI Profile & Schedule Listeners
+        createProfileBtn.addEventListener('click', startAIProfiler);
+
+        modifyScheduleBtn.addEventListener('click', () => {
+            scheduleModal.classList.remove('hidden');
+            renderScheduleEditor();
+        });
+
+        closeScheduleBtn.addEventListener('click', () => {
+            scheduleModal.classList.add('hidden');
+        });
+
+        saveScheduleBtn.addEventListener('click', () => {
+            saveModifiedSchedule();
+            scheduleModal.classList.add('hidden');
+        });
+
+        applyScheduleBtn.addEventListener('click', () => {
+            applyScheduleToCalendar();
+        });
+
+        // Health Tracker Listeners
+        logPeriodBtn.addEventListener('click', logPeriodStart);
+        notiPermBtn.addEventListener('click', requestNotificationPermission);
+
+        // Schedule Editor Functions
+        function renderScheduleEditor() {
+            scheduleEditor.innerHTML = userProfile.autoGeneratedSchedule.map((event, idx) => `
+                <div class="p-3 bg-gray-800 rounded-lg border border-gray-700">
+                    <div class="grid grid-cols-4 gap-2 text-sm">
+                        <div>
+                            <label class="text-xs text-gray-400">Day</label>
+                            <select class="w-full p-1 bg-gray-700 text-white rounded text-xs" onchange="userProfile.autoGeneratedSchedule[${idx}].day = this.value">
+                                <option value="Monday" ${event.day === 'Monday' ? 'selected' : ''}>Monday</option>
+                                <option value="Tuesday" ${event.day === 'Tuesday' ? 'selected' : ''}>Tuesday</option>
+                                <option value="Wednesday" ${event.day === 'Wednesday' ? 'selected' : ''}>Wednesday</option>
+                                <option value="Thursday" ${event.day === 'Thursday' ? 'selected' : ''}>Thursday</option>
+                                <option value="Friday" ${event.day === 'Friday' ? 'selected' : ''}>Friday</option>
+                                <option value="Saturday" ${event.day === 'Saturday' ? 'selected' : ''}>Saturday</option>
+                                <option value="Sunday" ${event.day === 'Sunday' ? 'selected' : ''}>Sunday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400">Time</label>
+                            <input type="time" value="${event.time}" class="w-full p-1 bg-gray-700 text-white rounded text-xs" onchange="userProfile.autoGeneratedSchedule[${idx}].time = this.value" />
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400">Duration (min)</label>
+                            <input type="number" value="${event.duration}" min="15" max="480" class="w-full p-1 bg-gray-700 text-white rounded text-xs" onchange="userProfile.autoGeneratedSchedule[${idx}].duration = parseInt(this.value)" />
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400">Action</label>
+                            <button onclick="deleteScheduleItem(${idx})" class="w-full p-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs">🗑️ Delete</button>
+                        </div>
+                    </div>
+                    <input type="text" value="${event.name}" class="w-full mt-2 p-1 bg-gray-700 text-white rounded text-xs" placeholder="Activity name" onchange="userProfile.autoGeneratedSchedule[${idx}].name = this.value" />
+                </div>
+            `).join('');
+        }
+
+        function deleteScheduleItem(idx) {
+            userProfile.autoGeneratedSchedule.splice(idx, 1);
+            renderScheduleEditor();
+        }
+
+        function saveModifiedSchedule() {
+            localStorage.setItem('userSchedule_' + localStorage.getItem(USER_KEY), JSON.stringify(userProfile.autoGeneratedSchedule));
+            agentStatus.textContent = '✅ Schedule saved! You\'ll start receiving notifications.';
+            displayAutoSchedule(userProfile.autoGeneratedSchedule);
+
+            console.log('📅 Schedule saved:', {
+                events: userProfile.autoGeneratedSchedule.length,
+                time: new Date().toLocaleString()
+            });
+        }
+
+        function applyScheduleToCalendar() {
+            const eventsToAdd = userProfile.autoGeneratedSchedule.map((event, idx) => {
+                // Calculate actual date (next occurrence of this day)
+                const today = new Date();
+                const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                const eventDayIndex = daysOfWeek.indexOf(event.day);
+                const daysUntilEvent = (eventDayIndex - today.getDay() + 7) % 7;
+
+                const eventDate = new Date(today);
+                eventDate.setDate(eventDate.getDate() + (daysUntilEvent === 0 ? 0 : daysUntilEvent));
+                const [hours, minutes] = event.time.split(':').map(Number);
+                eventDate.setHours(hours, minutes);
+
+                return {
+                    id: Date.now() + idx,
+                    name: event.name,
+                    time: eventDate.toISOString(),
+                    duration: event.duration,
+                    priority: event.priority,
+                    category: event.category,
+                    recurring: 'weekly'
+                };
+            });
+
+            // Add to events
+            events.push(...eventsToAdd);
+            renderEvents();
+
+            saveModifiedSchedule();
+            agentStatus.textContent = `✅ Schedule applied! ${eventsToAdd.length} events added to your calendar. Notifications enabled!`;
+
+            // Set up recurring notifications
+            setupScheduleNotifications();
+        }
+
+        function setupScheduleNotifications() {
+            // Check schedule every minute
+            setInterval(() => {
+                const now = new Date();
+                userProfile.autoGeneratedSchedule.forEach(event => {
+                    const [hours, minutes] = event.time.split(':').map(Number);
+
+                    if (now.getHours() === hours && now.getMinutes() === minutes) {
+                        sendNotification(`📅 Scheduled Time!`, `${event.name} starts now! ⏰`);
+                    }
+                    // Alert 15 minutes before
+                    if (now.getHours() === hours && now.getMinutes() === (minutes - 15 + 60) % 60) {
+                        sendNotification(`⏰ Reminder - 15 mins`, `Get ready for: ${event.name}`);
+                    }
+                });
+            }, 60000); // Check every minute
+        }
+
+        function toggleScheduleDisplay() {
+            const scheduleContent = document.getElementById('aiScheduleContent');
+            const toggleBtn = document.getElementById('toggleScheduleBtn');
+            const toggleIcon = document.getElementById('toggleScheduleIcon');
+            const toggleText = document.getElementById('toggleScheduleText');
+
+            scheduleContent.style.display = scheduleContent.style.display === 'none' ? 'block' : 'none';
+
+            if (scheduleContent.style.display === 'none') {
+                toggleIcon.textContent = '▶';
+                toggleText.textContent = 'Show Details';
+            } else {
+                toggleIcon.textContent = '▼';
+                toggleText.textContent = 'Hide Details';
+            }
+        }
+
+        // --- Journey Tracker Functions ---
+        let journeys = [];
+
+        function loadJourneys() {
+            const savedJourneys = localStorage.getItem('user_journeys_' + localStorage.getItem(USER_KEY));
+            journeys = savedJourneys ? JSON.parse(savedJourneys) : [];
+            renderJourneys();
+        }
+
+        function addJourney() {
+            const name = document.getElementById('journeyName').value.trim();
+            const date = document.getElementById('journeyDate').value;
+            const time = document.getElementById('journeyTime').value;
+            const transport = document.getElementById('journeyTransport').value;
+            const from = document.getElementById('journeyFrom').value.trim();
+            const to = document.getElementById('journeyTo').value.trim();
+            const duration = document.getElementById('journeyDuration').value;
+            const recurring = document.getElementById('journeyRecurring').value;
+
+            if (!name || !date || !time || !transport || !from || !to || !duration) {
+                agentStatus.textContent = '❌ Please fill all journey details!';
+                return;
+            }
+
+            const journey = {
+                id: Date.now(),
+                name: name,
+                date: date,
+                time: time,
+                transport: transport,
+                from: from,
+                to: to,
+                duration: parseInt(duration),
+                recurring: recurring,
+                status: 'Upcoming',
+                createdAt: new Date().toISOString()
+            };
+
+            journeys.push(journey);
+            localStorage.setItem('user_journeys_' + localStorage.getItem(USER_KEY), JSON.stringify(journeys));
+
+            // Clear inputs
+            document.getElementById('journeyName').value = '';
+            document.getElementById('journeyDate').value = '';
+            document.getElementById('journeyTime').value = '';
+            document.getElementById('journeyTransport').value = '';
+            document.getElementById('journeyFrom').value = '';
+            document.getElementById('journeyTo').value = '';
+            document.getElementById('journeyDuration').value = '';
+            document.getElementById('journeyRecurring').value = 'once';
+
+            renderJourneys();
+            agentStatus.textContent = `✅ Journey "${name}" added! You'll get notifications.`;
+            setupJourneyNotifications();
+        }
+
+        function renderJourneys() {
+            const journeyList = document.getElementById('journeyList');
+
+            if (journeys.length === 0) {
+                journeyList.innerHTML = '<div class="text-gray-400 p-4 text-center">No journeys planned yet. Add one above!</div>';
+                return;
+            }
+
+            journeyList.innerHTML = journeys.map((journey, idx) => `
+                <div class="p-4 rounded-lg border-l-4 border-blue-500 bg-blue-900/10 shadow-md hover:shadow-lg transition-shadow">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-1">
+                            <div class="font-bold text-lg text-white">${journey.name}</div>
+                            <div class="text-sm text-gray-400 mt-1">
+                                <span class="inline-block mr-3">📅 ${new Date(journey.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                                <span class="inline-block mr-3">⏰ ${journey.time}</span>
+                                <span class="inline-block">${journey.transport}</span>
+                            </div>
+                            <div class="text-sm text-gray-300 mt-2">
+                                📍 ${journey.from} → ${journey.to} (${journey.duration} min)
+                            </div>
+                            <div class="text-xs text-gray-500 mt-2">
+                                <span class="inline-block px-2 py-1 bg-gray-700 rounded mr-2">
+                                    ${journey.recurring.charAt(0).toUpperCase() + journey.recurring.slice(1)}
+                                </span>
+                                <span class="inline-block px-2 py-1 ${journey.status === 'In Progress' ? 'bg-green-700' :
+                    journey.status === 'Completed' ? 'bg-gray-600' :
+                        'bg-blue-700'
+                } rounded">
+                                    ${journey.status}
+                                </span> 
+                            </div>
+                        </div>
+                        <button onclick="deleteJourney(${idx})" class="btn px-3 py-1 rounded bg-gray-700/50 hover:bg-red-700 text-sm text-red-300">
+                            🗑️ Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteJourney(idx) {
+            const journey = journeys[idx];
+            journeys.splice(idx, 1);
+            localStorage.setItem('user_journeys_' + localStorage.getItem(USER_KEY), JSON.stringify(journeys));
+            renderJourneys();
+            agentStatus.textContent = `✅ Journey "${journey.name}" deleted.`;
+        }
+
+        function setupJourneyNotifications() {
+            // Check journeys every minute
+            setInterval(() => {
+                const now = new Date();
+                journeys.forEach((journey, idx) => {
+                    const journeyDateTime = new Date(journey.date + 'T' + journey.time);
+                    const timeDiff = (journeyDateTime.getTime() - now.getTime()) / (1000 * 60); // minutes
+
+                    // 60 minute before notification
+                    if (Math.abs(timeDiff - 60) < 1) {
+                        sendNotification(`🗺️ Journey Starting Soon!`, `${journey.name}: ${journey.from} → ${journey.to} in 1 hour`);
+                    }
+                    // 15 minute before notification
+                    else if (Math.abs(timeDiff - 15) < 1) {
+                        sendNotification(`⏰ Journey in 15 Minutes!`, `Get ready: ${journey.transport} from ${journey.from}`);
+                    }
+                    // At start time notification
+                    else if (Math.abs(timeDiff) < 1) {
+                        sendNotification(`🚗 Journey Started!`, `${journey.name} starts now! ${journey.transport}`);
+                        journeys[idx].status = 'In Progress';
+                    }
+                    // After duration - completion notification
+                    else if (Math.abs(timeDiff + journey.duration) < 1) {
+                        sendNotification(`✅ Journey Completed!`, `You've reached ${journey.to}!`);
+                        journeys[idx].status = 'Completed';
+                    }
+                });
+            }, 60000); // Check every minute
+        }
+
+        // Expose functions globally for onclick handlers
+        window.selectProfession = selectProfession;
+        window.completeWorkHours = completeWorkHours;
+        window.completeRoutine = completeRoutine;
+        window.deleteScheduleItem = deleteScheduleItem;
+        window.deleteEvent = deleteEvent;
+        window.toggleScheduleDisplay = toggleScheduleDisplay;
+        window.addJourney = addJourney;
+        window.deleteJourney = deleteJourney;
+        window.openProfileModal = openProfileModal;
+        window.closeProfileModal = closeProfileModal;
+        window.confirmEraseAllData = confirmEraseAllData;
+        window.openFeedbackModal = openFeedbackModal;
+        window.closeFeedbackModal = closeFeedbackModal;
+        window.setFeedbackRating = setFeedbackRating;
+        window.submitFeedback = submitFeedback;
+        window.updateProfilePic = updateProfilePic;
+        window.openForgotPasswordFromProfile = openForgotPasswordFromProfile;
+        window.selectCyclePerson = selectCyclePerson;
+        window.setCyclePerson = setCyclePerson;
+
+        // Initialization
+        window.onload = function () {
+            loadSession();
+            loadCycleDataMultiPerson();
+            loadCycleData();
+            renderHealthTracker();
+            renderEvents();
+            loadJourneys();
+            setupScheduleNotifications();
+            setupJourneyNotifications();
+        };
+
+    </script>
+</body>
+
+</html>
